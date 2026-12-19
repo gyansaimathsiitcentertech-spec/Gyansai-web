@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
@@ -91,7 +92,7 @@ async function fetchPublishedCollection<T extends { id: string; display_order?: 
   fallback: T[]
 ): Promise<T[]> {
   try {
-    const q = query(collection(db, colName), where('is_published', '==', true));
+    const q = query(collection(db, colName), where('is_published', '==', true), limit(100));
     const snap = await getDocs(q);
     if (snap.empty) return fallback;
     const rows = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<T, 'id'>) }) as T);
@@ -216,7 +217,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       setter: React.Dispatch<React.SetStateAction<T[]>>,
       customSort?: (items: T[]) => T[]
     ) => {
-      const q = query(collection(db, colName), where('is_published', '==', true));
+      const q = query(collection(db, colName), where('is_published', '==', true), limit(100));
       unsubs.push(
         onSnapshot(
           q,
