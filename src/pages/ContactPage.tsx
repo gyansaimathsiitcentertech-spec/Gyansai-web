@@ -2,9 +2,24 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { EnquiryForm } from '../components/EnquiryForm';
+import { buildBreadcrumbSchema, buildOrganizationSchema, usePageSeo } from '../seo/seoUtils';
 
 export function ContactPage() {
   const { site } = useSite();
+
+  usePageSeo({
+    title: 'Contact Gyansai Maths IIT Center | New Usmanpura, Chhatrapati Sambhajinagar',
+    description:
+      'Visit Gyansai Maths IIT Center opposite Sant Eknath Rang Mandir Road, Below Laptop Bazar, New Usmanpura, Chhatrapati Sambhajinagar – 431001. Call +91 9970603939 or send an enquiry.',
+    path: '/contact',
+    jsonLd: [
+      buildOrganizationSchema(site),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Contact', path: '/contact' },
+      ]),
+    ],
+  });
   const waDigits = (site.whatsapp || site.phone || '').replace(/\D/g, '');
   const mapQuery = encodeURIComponent(site.map_query || site.address);
 

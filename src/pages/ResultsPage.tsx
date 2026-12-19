@@ -1,11 +1,25 @@
 import { useState } from 'react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function ResultsPage() {
   const { results } = useSite();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedYear, setSelectedYear] = useState<string>('All');
+
+  usePageSeo({
+    title: 'Verified Student Results: IIT-JEE, MHT-CET & Boards | Gyansai Maths IIT Center',
+    description:
+      'Browse verified student results and percentiles in JEE Main, JEE Advanced, MHT-CET, HSC Boards, BITSAT & NDA at Gyansai Maths IIT Center, Chhatrapati Sambhajinagar.',
+    path: '/results',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Results', path: '/results' },
+      ]),
+    ],
+  });
 
   const categories = ['All', ...Array.from(new Set(results.map((r) => r.category)))];
   const years = ['All', ...Array.from(new Set(results.map((r) => r.academic_year)))].sort((a, b) =>

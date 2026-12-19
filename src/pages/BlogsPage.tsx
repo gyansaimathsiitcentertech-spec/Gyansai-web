@@ -3,9 +3,23 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
+import { buildArticleSchema, buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function BlogsPage() {
   const { blogs } = useSite();
+
+  usePageSeo({
+    title: 'Maths Strategy Blogs & Exam Guides | Gyansai Maths IIT Center',
+    description:
+      'Read IIT-JEE Calculus strategies, MHT-CET 90-minute Mathematics blueprints, and parent coaching guides written by Prof. Taterao Kendre (KT Sir) and faculty.',
+    path: '/blogs',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Blogs', path: '/blogs' },
+      ]),
+    ],
+  });
 
   return (
     <>
@@ -59,8 +73,32 @@ export function BlogsPage() {
 
 export function BlogDetailPage() {
   const { slug } = useParams();
-  const { blogs } = useSite();
+  const { site, blogs } = useSite();
   const post = blogs.find((b) => b.slug === slug || b.id === slug);
+
+  usePageSeo(
+    post
+      ? {
+          title: `${post.title} | Gyansai Maths IIT Center`,
+          description: post.excerpt.slice(0, 158),
+          path: `/blogs/${post.slug}`,
+          type: 'article',
+          jsonLd: [
+            buildArticleSchema(post, site),
+            buildBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Blogs', path: '/blogs' },
+              { name: post.title, path: `/blogs/${post.slug}` },
+            ]),
+          ],
+        }
+      : {
+          title: 'Article Not Found | Gyansai Maths IIT Center',
+          description: 'Browse Mathematics study articles at Gyansai Maths IIT Center.',
+          path: `/blogs/${slug || ''}`,
+          noindex: true,
+        }
+  );
 
   if (!post) {
     return (

@@ -4,6 +4,7 @@ import { Check, CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { BATCH_PREFERENCES, CLASS_LEVELS } from '../data/gyansaiData';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 const inputCls =
   'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#1F386B] focus:ring-2 focus:ring-[#1F386B]/15';
@@ -11,6 +12,19 @@ const inputCls =
 export function AdmissionPage() {
   const { site, courses, submitAdmission } = useSite();
   const [searchParams] = useSearchParams();
+
+  usePageSeo({
+    title: 'Admissions 2026–27: Apply Online | Gyansai Maths IIT Center',
+    description:
+      'Apply online for Class 11 & 12 Mathematics, IIT-JEE (Main & Advanced), MHT-CET, Dropper, Foundation & Engineering Maths batches at Gyansai Maths IIT Center, New Usmanpura.',
+    path: '/admission',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Admission', path: '/admission' },
+      ]),
+    ],
+  });
 
   const [form, setForm] = useState({
     student_name: '',

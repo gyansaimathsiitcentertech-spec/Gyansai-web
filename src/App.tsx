@@ -1,5 +1,6 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { usePageSeo } from './seo/seoUtils';
 import { AuthProvider } from './context/AuthContext';
 import { SiteProvider } from './context/SiteContext';
 import { Layout } from './components/Layout';
@@ -21,6 +22,13 @@ import { LoginPage } from './pages/LoginPage';
 import { AdminConsolePage } from './pages/AdminConsolePage';
 
 function NotFoundPage() {
+  const { pathname } = useLocation();
+  usePageSeo({
+    title: 'Page Not Found | Gyansai Maths IIT Center',
+    description: 'The requested page could not be found on Gyansai Maths IIT Center.',
+    path: pathname,
+    noindex: true,
+  });
   return (
     <section className="shell py-24 text-center">
       <p className="font-mono-num text-xs font-semibold text-[#AA2451]">404</p>

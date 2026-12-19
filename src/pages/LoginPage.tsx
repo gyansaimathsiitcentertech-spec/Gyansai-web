@@ -3,11 +3,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
+import { usePageSeo } from '../seo/seoUtils';
 
 export function LoginPage() {
   const { user, isAdmin, loading, authError, signInWithGoogle, logout } = useAuth();
   const { site } = useSite();
   const navigate = useNavigate();
+
+  usePageSeo({
+    title: `Admin Sign In | ${site.institute_name}`,
+    description: 'Authorized administrator sign-in portal for Gyansai Maths IIT Center.',
+    path: '/login',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!loading && isAdmin) {

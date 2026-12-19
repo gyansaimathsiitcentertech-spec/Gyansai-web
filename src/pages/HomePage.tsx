@@ -18,12 +18,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { ASSETS } from '../data/gyansaiData';
+import { ASSETS, DEFAULT_FAQS } from '../data/gyansaiData';
 import { useSite } from '../context/SiteContext';
 import { SafeImage } from '../components/SafeImage';
 import { DualTitle } from '../components/SectionHeading';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { LectureModal } from '../components/LectureModal';
+import { buildFaqSchema, buildOrganizationSchema, usePageSeo } from '../seo/seoUtils';
 import type { VideoLecture } from '../types';
 
 interface HeroSlide {
@@ -169,6 +170,17 @@ type PopularTrack = 'foundation' | 'engineering' | 'university';
 export function HomePage() {
   const { site, courses, results, lectures } = useSite();
   const [slideIdx, setSlideIdx] = useState(0);
+
+  usePageSeo({
+    title:
+      site.seo_title ||
+      'Gyansai Maths IIT Center | IIT-JEE, MHT-CET & 11th–12th Maths Classes in Chhatrapati Sambhajinagar',
+    description:
+      site.seo_description ||
+      'Maths classes in New Usmanpura, Chhatrapati Sambhajinagar by Prof. Taterao Kendre (KT Sir) since 2009. IIT-JEE Main & Advanced, MHT-CET, 11th–12th HSC/CBSE Boards, Foundation & Engineering Maths.',
+    path: '/',
+    jsonLd: [buildOrganizationSchema(site), buildFaqSchema(DEFAULT_FAQS)],
+  });
   const [expandedAbout, setExpandedAbout] = useState(false);
   const [activeOffering, setActiveOffering] = useState<(typeof VALUE_OFFERINGS)[number] | null>(
     null
@@ -787,6 +799,34 @@ export function HomePage() {
         </div>
       </section>
       )}
+
+      {/* 8b. Frequently Asked Questions (Local SEO & Parent Clarity) */}
+      <section className="shell py-12 sm:py-16">
+        <DualTitle
+          lead="Frequently"
+          accent="Asked Questions"
+          subtitle="Clear answers about admissions, Class 11–12 Maths batches, JEE & MHT-CET coaching, and GMAT scholarship tests in New Usmanpura, Chhatrapati Sambhajinagar."
+        />
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {DEFAULT_FAQS.map((faq) => (
+            <details
+              key={faq.question}
+              className="surface group p-5 transition hover:border-[#1F386B]/35"
+            >
+              <summary className="display-face flex cursor-pointer list-none items-center justify-between gap-3 text-base font-bold text-[#1F386B]">
+                <span>{faq.question}</span>
+                <span
+                  className="shrink-0 text-lg font-normal text-[#AA2451] transition-transform group-open:rotate-45"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       {/* 9. Find Our Location & Leave a Feedback / Enquiry (Signature 2-Column Split) */}
       {site.show_location_section !== false && (

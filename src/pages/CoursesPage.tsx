@@ -4,10 +4,24 @@ import { ArrowRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function CoursesPage() {
   const { site, courses } = useSite();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  usePageSeo({
+    title: 'Maths Courses: JEE Main, Advanced, MHT-CET & 11th–12th Boards | Gyansai',
+    description:
+      'Explore Mathematics coaching programmes in New Usmanpura, Chhatrapati Sambhajinagar for Class 11 & 12 HSC/CBSE Boards, JEE Main & Advanced, MHT-CET, Dropper, BITSAT, NDA, Foundation & DBATU Maths.',
+    path: '/courses',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Courses', path: '/courses' },
+      ]),
+    ],
+  });
 
   const categories = ['All', ...Array.from(new Set(courses.map((c) => c.category)))];
   const visible =

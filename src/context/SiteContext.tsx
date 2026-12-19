@@ -253,13 +253,6 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   }, [mergeSiteState]);
 
   useEffect(() => {
-    if (site.seo_title) {
-      document.title = site.seo_title;
-    }
-    if (site.seo_description) {
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.setAttribute('content', site.seo_description);
-    }
     if (site.seo_keywords) {
       let kwMeta = document.querySelector('meta[name="keywords"]');
       if (!kwMeta) {
@@ -278,7 +271,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       }
       link.href = site.favicon_url;
     }
-  }, [site.seo_title, site.seo_description, site.seo_keywords, site.favicon_url]);
+  }, [site.seo_keywords, site.favicon_url]);
 
   const submitEnquiry = useCallback(
     async (payload: {

@@ -1,9 +1,23 @@
 import { Star } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function TestimonialsPage() {
   const { testimonials } = useSite();
+
+  usePageSeo({
+    title: 'Student & Parent Testimonials | Gyansai Maths IIT Center',
+    description:
+      'Read reflections from students and parents at Gyansai Maths IIT Center, Chhatrapati Sambhajinagar on teaching clarity, daily practice discipline & board/entrance outcomes.',
+    path: '/testimonials',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Testimonials', path: '/testimonials' },
+      ]),
+    ],
+  });
 
   return (
     <>

@@ -3,12 +3,26 @@ import { X } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 import type { GalleryItem } from '../types';
 
 export function GalleryPage() {
   const { gallery } = useSite();
   const [selectedAlbum, setSelectedAlbum] = useState<string>('All');
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
+
+  usePageSeo({
+    title: 'Campus Gallery: Classrooms & Mentoring | Gyansai Maths IIT Center',
+    description:
+      'View classrooms, supervised study rooms, mentoring sessions, and topper felicitations at Gyansai Maths IIT Center, New Usmanpura, Chhatrapati Sambhajinagar.',
+    path: '/gallery',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Gallery', path: '/gallery' },
+      ]),
+    ],
+  });
 
   const albums = ['All', ...Array.from(new Set(gallery.map((g) => g.album)))];
   const visible =

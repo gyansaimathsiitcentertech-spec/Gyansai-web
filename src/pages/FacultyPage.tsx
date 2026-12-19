@@ -1,9 +1,23 @@
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function FacultyPage() {
   const { faculty } = useSite();
+
+  usePageSeo({
+    title: 'Faculty & KT Sir (Prof. Taterao Kendre) | Gyansai Maths IIT Center',
+    description:
+      'Meet Prof. Taterao Kendre (KT Sir) and the Mathematics faculty at Gyansai Maths IIT Center, New Usmanpura, Chhatrapati Sambhajinagar mentoring IIT-JEE, MHT-CET & Board batches since 2009.',
+    path: '/faculty',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Faculty', path: '/faculty' },
+      ]),
+    ],
+  });
 
   return (
     <>

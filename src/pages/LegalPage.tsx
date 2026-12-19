@@ -1,8 +1,37 @@
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 export function LegalPage({ mode }: { mode: 'privacy' | 'terms' }) {
   const { site } = useSite();
+
+  usePageSeo(
+    mode === 'privacy'
+      ? {
+          title: 'Privacy Policy | Gyansai Maths IIT Center',
+          description:
+            'How Gyansai Maths IIT Center collects, protects, and uses student and parent contact details submitted through enquiry and admission forms.',
+          path: '/privacy-policy',
+          jsonLd: [
+            buildBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Privacy Policy', path: '/privacy-policy' },
+            ]),
+          ],
+        }
+      : {
+          title: 'Terms & Conditions | Gyansai Maths IIT Center',
+          description:
+            'Website usage, online admission application guidelines, and batch attendance policies for Gyansai Maths IIT Center, Chhatrapati Sambhajinagar.',
+          path: '/terms',
+          jsonLd: [
+            buildBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Terms & Conditions', path: '/terms' },
+            ]),
+          ],
+        }
+  );
 
   if (mode === 'privacy') {
     return (

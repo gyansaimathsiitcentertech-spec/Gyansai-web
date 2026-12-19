@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 
 const DEFAULT_PORTAL_URL = 'https://gyansaipp.vercel.app/';
 
@@ -28,6 +29,19 @@ export function ExamsPage() {
   const { site, exams } = useSite();
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'upcoming' | 'completed'>('all');
   const [portalOpen, setPortalOpen] = useState(false);
+
+  usePageSeo({
+    title: 'GMAT Scholarship Test & Online e-Exam Portal | Gyansai Maths IIT Center',
+    description:
+      'Attempt online JEE Main, JEE Advanced & MHT-CET mock tests on the Gyansai e-Exam Portal and view GMAT scholarship examination dates and syllabus in Chhatrapati Sambhajinagar.',
+    path: '/exams',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Exams', path: '/exams' },
+      ]),
+    ],
+  });
 
   const portalUrl = (site.exam_portal_url || DEFAULT_PORTAL_URL).trim() || DEFAULT_PORTAL_URL;
   const filteredExams =

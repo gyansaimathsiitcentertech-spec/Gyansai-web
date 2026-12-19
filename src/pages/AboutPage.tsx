@@ -4,9 +4,24 @@ import { ABOUT_HIGHLIGHTS, APPROACH_STEPS, ASSETS } from '../data/gyansaiData';
 import { useSite } from '../context/SiteContext';
 import { DualTitle, PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
+import { buildBreadcrumbSchema, buildOrganizationSchema, usePageSeo } from '../seo/seoUtils';
 
 export function AboutPage() {
   const { site } = useSite();
+
+  usePageSeo({
+    title: 'About Gyansai Maths IIT Center & KT Sir | Chhatrapati Sambhajinagar',
+    description:
+      'Learn about Gyansai Maths IIT Center, founded in 2009 by Prof. Taterao Kendre (KT Sir) in New Usmanpura, Chhatrapati Sambhajinagar for disciplined Mathematics mentoring.',
+    path: '/about',
+    jsonLd: [
+      buildOrganizationSchema(site),
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'About', path: '/about' },
+      ]),
+    ],
+  });
 
   return (
     <>

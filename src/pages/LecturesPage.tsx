@@ -4,12 +4,26 @@ import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
 import { LectureModal } from '../components/LectureModal';
+import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
 import type { VideoLecture } from '../types';
 
 export function LecturesPage() {
   const { lectures } = useSite();
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
   const [activeLecture, setActiveLecture] = useState<VideoLecture | null>(null);
+
+  usePageSeo({
+    title: 'Mathematics Video Lectures: JEE, MHT-CET & DBATU | Gyansai Maths IIT Center',
+    description:
+      'Watch Mathematics derivation lectures and problem-solving sessions covering Calculus, Coordinate Geometry, Algebra & Engineering Maths by KT Sir and faculty.',
+    path: '/lectures',
+    jsonLd: [
+      buildBreadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Lectures', path: '/lectures' },
+      ]),
+    ],
+  });
 
   const subjects = ['All', ...Array.from(new Set(lectures.map((l) => l.subject)))];
   const visible =

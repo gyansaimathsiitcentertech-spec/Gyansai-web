@@ -4,11 +4,43 @@ import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
 import { EnquiryForm } from '../components/EnquiryForm';
+import {
+  buildBreadcrumbSchema,
+  buildCourseSchema,
+  buildFaqSchema,
+  COURSE_FAQS,
+  usePageSeo,
+} from '../seo/seoUtils';
 
 export function CourseDetailPage() {
   const { id } = useParams();
-  const { courses } = useSite();
+  const { site, courses } = useSite();
   const course = courses.find((c) => c.slug === id || c.id === id);
+  const courseFaqs = course ? COURSE_FAQS[course.slug] || [] : [];
+
+  usePageSeo(
+    course
+      ? {
+          title: `${course.name} | Gyansai Maths IIT Center`,
+          description: course.description.slice(0, 158),
+          path: `/courses/${course.slug}`,
+          jsonLd: [
+            buildCourseSchema(course, site),
+            buildBreadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Courses', path: '/courses' },
+              { name: course.name, path: `/courses/${course.slug}` },
+            ]),
+            ...(courseFaqs.length > 0 ? [buildFaqSchema(courseFaqs)] : []),
+          ],
+        }
+      : {
+          title: 'Programme Not Found | Gyansai Maths IIT Center',
+          description: 'Browse active Mathematics coaching programmes at Gyansai Maths IIT Center.',
+          path: `/courses/${id || ''}`,
+          noindex: true,
+        }
+  );
 
   if (!course) {
     return (
@@ -102,6 +134,28 @@ export function CourseDetailPage() {
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{course.methodology}</p>
             </div>
           </div>
+
+          {courseFaqs.length > 0 && (
+            <div className="surface p-6 sm:p-7">
+              <h2 className="display-face text-2xl font-bold text-[#1F386B]">
+                Course FAQs
+              </h2>
+              <div className="section-rule mt-2.5" aria-hidden="true" />
+              <div className="mt-5 space-y-3">
+                {courseFaqs.map((faq) => (
+                  <details
+                    key={faq.question}
+                    className="rounded-lg border border-slate-200 bg-slate-50/70 p-4"
+                  >
+                    <summary className="display-face cursor-pointer text-sm font-bold text-[#1F386B]">
+                      {faq.question}
+                    </summary>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <aside className="surface p-6 sm:p-7 lg:sticky lg:top-24">

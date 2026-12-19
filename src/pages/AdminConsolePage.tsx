@@ -73,6 +73,7 @@ import type {
   VideoLecture,
 } from '../types';
 import { AdminAcademicsPanels, adminInputCls } from '../components/admin/AdminAcademicsPanels';
+import { usePageSeo } from '../seo/seoUtils';
 
 type AdminTab =
   | 'dashboard'
@@ -174,6 +175,13 @@ export function AdminConsolePage() {
     section && ALL_VALID_TABS.has(section) ? (section as AdminTab) : 'settings';
 
   const [activeTab, setActiveTab] = useState<AdminTab>(initialTab);
+
+  usePageSeo({
+    title: `Admin Console | ${site.institute_name}`,
+    description: 'Private content management console for Gyansai Maths IIT Center.',
+    path: section ? `/admin/${section}` : '/admin',
+    noindex: true,
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [assetPickerTarget, setAssetPickerTarget] = useState<'logo_url' | 'favicon_url' | null>(null);
   const [busy, setBusy] = useState(false);
