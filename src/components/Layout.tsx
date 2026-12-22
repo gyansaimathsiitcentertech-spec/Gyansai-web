@@ -1,7 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Clock, Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import {
+  Clock,
+  ExternalLink,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  Send,
+  X,
+} from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { getFormattedAddress } from '../seo/seoUtils';
+import { trackEvent } from '../utils/analytics';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -28,7 +40,13 @@ export function Layout() {
   }, [pathname]);
 
   const waDigits = (site.whatsapp || site.phone || '').replace(/\D/g, '');
-  const waMessage = `Hello ${site.institute_name}, I would like to know about batch timings and admissions.`;
+  const waMessage = `Hello ${site.institute_name}, I would like to know about 2027–28 batch timings and admissions.`;
+  const formattedAddress = getFormattedAddress(site);
+  const socialLinks = [
+    { label: 'Instagram', url: site.instagram_url },
+    { label: 'YouTube', url: site.youtube_url },
+    { label: 'Facebook', url: site.facebook_url },
+  ].filter((item) => item.url && /^https?:\/\//i.test(item.url.trim()));
   const [popupDismissed, setPopupDismissed] = useState(false);
 
   useEffect(() => {
@@ -98,7 +116,8 @@ export function Layout() {
 
           <div className="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
             <a
-              href={`tel:${site.phone}`}
+              href={`tel:${site.phone.replace(/\s+/g, '')}`}
+              onClick={() => trackEvent('phone_click', { cta_location: 'header' })}
               className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono-num font-semibold text-[#1F386B] transition hover:text-[#AA2451]"
             >
               <Phone className="h-3.5 w-3.5 text-[#AA2451]" aria-hidden="true" />
@@ -159,7 +178,8 @@ export function Layout() {
               ))}
               <div className="mt-3 grid gap-2 border-t border-white/15 pt-3 sm:grid-cols-2">
                 <a
-                  href={`tel:${site.phone}`}
+                  href={`tel:${site.phone.replace(/\s+/g, '')}`}
+                  onClick={() => trackEvent('phone_click', { cta_location: 'mobile_drawer' })}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 font-mono-num text-xs font-semibold text-white"
                 >
                   <Phone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -208,8 +228,8 @@ export function Layout() {
         <Outlet />
       </main>
 
-      {/* Deep Charcoal-Navy Footer (Lalit Tutorials Architecture) */}
-      <footer className="bg-[#141D33] text-white/80">
+      {/* Deep Charcoal-Navy Footer (pb-16 clears mobile sticky action bar) */}
+      <footer className="bg-[#141D33] pb-16 text-white/80 md:pb-0">
         <div className="h-1 w-full bg-gradient-to-r from-[#1F386B] via-[#AA2451] to-[#1F386B]" />
         <div className="shell grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -220,6 +240,22 @@ export function Layout() {
             <p className="mt-4 text-xs text-white/55">
               Est. 2009 · {site.founder_name || 'Prof. Taterao Kendre (KT Sir)'}
             </p>
+            {socialLinks.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-3 text-xs">
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.url!.trim()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border border-white/20 px-2.5 py-1 text-white/80 transition hover:border-[#FFBE1B] hover:text-[#FFBE1B]"
+                  >
+                    <span>{social.label}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
@@ -268,7 +304,32 @@ export function Layout() {
             <h3 className="display-face text-sm font-bold text-white">Popular Programmes</h3>
             <div className="mt-2 h-0.5 w-8 bg-[#AA2451]" aria-hidden="true" />
             <ul className="mt-4 space-y-2.5 text-sm">
-              {courses.slice(0, 6).map((course) => (
+              <li>
+                <Link to="/11th-maths-classes" className="transition hover:text-white">
+                  11th Maths Classes
+                </Link>
+              </li>
+              <li>
+                <Link to="/12th-maths-classes" className="transition hover:text-white">
+                  12th Maths Classes
+                </Link>
+              </li>
+              <li>
+                <Link to="/jee-maths-coaching" className="transition hover:text-white">
+                  JEE Maths Coaching
+                </Link>
+              </li>
+              <li>
+                <Link to="/mht-cet-maths-coaching" className="transition hover:text-white">
+                  MHT-CET Maths Coaching
+                </Link>
+              </li>
+              <li>
+                <Link to="/scholarship-test" className="transition hover:text-white">
+                  Scholarship Test (GMAT)
+                </Link>
+              </li>
+              {courses.slice(0, 1).map((course) => (
                 <li key={course.id}>
                   <Link
                     to={`/courses/${course.slug}`}
@@ -288,12 +349,17 @@ export function Layout() {
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8FB1]" aria-hidden="true" />
                 <div className="space-y-0.5">
-                  <a href={`tel:${site.phone}`} className="block font-mono-num hover:text-white">
+                  <a
+                    href={`tel:${site.phone.replace(/\s+/g, '')}`}
+                    onClick={() => trackEvent('phone_click', { cta_location: 'footer' })}
+                    className="block font-mono-num hover:text-white"
+                  >
                     {site.phone}
                   </a>
                   {site.secondary_phone && (
                     <a
-                      href={`tel:${site.secondary_phone}`}
+                      href={`tel:${site.secondary_phone.replace(/\s+/g, '')}`}
+                      onClick={() => trackEvent('phone_click', { cta_location: 'footer_secondary' })}
                       className="block font-mono-num hover:text-white"
                     >
                       {site.secondary_phone}
@@ -309,7 +375,7 @@ export function Layout() {
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8FB1]" aria-hidden="true" />
-                <span>{site.address}</span>
+                <span>{formattedAddress}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8FB1]" aria-hidden="true" />
@@ -333,32 +399,72 @@ export function Layout() {
               <Link to="/terms" className="transition hover:text-white">
                 Terms &amp; Conditions
               </Link>
-              <Link to="/admin" rel="nofollow" className="transition hover:text-white">
-                Admin Console
-              </Link>
             </div>
           </div>
         </div>
       </footer>
 
+      {/* Sticky Mobile Contact Bar (Call · WhatsApp · Enquire) */}
+      <nav
+        aria-label="Quick contact actions"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-slate-200 bg-white shadow-[0_-4px_16px_rgba(20,42,88,0.12)] md:hidden"
+      >
+        <a
+          href={`tel:${site.phone.replace(/\s+/g, '')}`}
+          onClick={() => trackEvent('phone_click', { cta_location: 'mobile_sticky_bar' })}
+          className="flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-bold text-[#1F386B] active:bg-slate-50"
+        >
+          <Phone className="h-4 w-4 text-[#1F386B]" aria-hidden="true" />
+          <span>Call</span>
+        </a>
+        {waDigits ? (
+          <a
+            href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waMessage)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent('whatsapp_click', { cta_location: 'mobile_sticky_bar' })}
+            className="flex flex-col items-center justify-center gap-0.5 border-x border-slate-200 bg-[#25D366]/10 py-2.5 text-[11px] font-bold text-[#137a3b] active:bg-[#25D366]/20"
+          >
+            <MessageCircle className="h-4 w-4 text-[#1c9c4e]" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        ) : (
+          <Link
+            to="/contact"
+            className="flex flex-col items-center justify-center gap-0.5 border-x border-slate-200 py-2.5 text-[11px] font-bold text-[#1F386B]"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Contact</span>
+          </Link>
+        )}
+        <Link
+          to="/admission"
+          className="flex flex-col items-center justify-center gap-0.5 bg-[#AA2451] py-2.5 text-[11px] font-bold text-white active:bg-[#8E1C42]"
+        >
+          <Send className="h-4 w-4" aria-hidden="true" />
+          <span>Enquire</span>
+        </Link>
+      </nav>
+
       {/* Optional Admin-Controlled Floating Apply Pill Button */}
       {site.show_floating_cta && (
         <Link
           to={site.floating_cta_link || '/admission'}
-          className="fixed bottom-20 right-5 z-30 inline-flex items-center rounded-full bg-[#AA2451] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-[#8E1C42]"
+          className="fixed bottom-20 right-5 z-30 hidden items-center rounded-full bg-[#AA2451] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-[#8E1C42] md:inline-flex"
         >
           {site.floating_cta_label || 'Apply Now'}
         </Link>
       )}
 
-      {/* Floating WhatsApp Quick Help Button */}
+      {/* Floating WhatsApp Quick Help Button (Desktop/Tablet) */}
       {waDigits && (
         <a
           href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waMessage)}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent('whatsapp_click', { cta_location: 'floating_whatsapp' })}
           aria-label="Chat with Gyansai Maths IIT Center on WhatsApp"
-          className="fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F386B]"
+          className="fixed bottom-5 right-5 z-30 hidden h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F386B] md:grid"
         >
           <MessageCircle className="h-6 w-6" aria-hidden="true" />
         </a>

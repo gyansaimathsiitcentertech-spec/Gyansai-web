@@ -33,7 +33,7 @@ export function ExamsPage() {
   usePageSeo({
     title: 'GMAT Scholarship Test & Online e-Exam Portal | Gyansai Maths IIT Center',
     description:
-      'Attempt online JEE Main, JEE Advanced & MHT-CET mock tests on the Gyansai e-Exam Portal and view GMAT scholarship examination dates and syllabus in Chhatrapati Sambhajinagar.',
+      'Attempt JEE Main, Advanced & MHT-CET mock tests on the Gyansai e-Exam Portal and check GMAT scholarship exam schedules in Chhatrapati Sambhajinagar.',
     path: '/exams',
     jsonLd: [
       buildBreadcrumbSchema([
@@ -43,7 +43,10 @@ export function ExamsPage() {
     ],
   });
 
-  const portalUrl = (site.exam_portal_url || DEFAULT_PORTAL_URL).trim() || DEFAULT_PORTAL_URL;
+  const candidatePortalUrl = (site.exam_portal_url || '').trim();
+  const portalUrl = /^https?:\/\//i.test(candidatePortalUrl)
+    ? candidatePortalUrl
+    : DEFAULT_PORTAL_URL;
   const filteredExams =
     statusFilter === 'all' ? exams : exams.filter((exam) => exam.status === statusFilter);
 

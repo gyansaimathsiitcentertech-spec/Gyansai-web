@@ -11,11 +11,11 @@ import type {
 } from '../types';
 
 export const ASSETS = {
-  hero: '/src/assets/images/gyansai_hero_classroom_1795428135673.jpg',
-  mentoring: '/src/assets/images/gyansai_mentoring_session_1795428138115.jpg',
-  studyHall: '/src/assets/images/gyansai_study_hall_1795428133811.jpg',
-  courseDesk: '/src/assets/images/gyansai_iit_course_1795428137053.jpg',
-  toppers: '/src/assets/images/gyansai_topper_celebration_1795428136213.jpg',
+  hero: '/src/assets/images/gyansai_hero_classroom_1795428135673.webp',
+  mentoring: '/src/assets/images/gyansai_mentoring_session_1795428138115.webp',
+  studyHall: '/src/assets/images/gyansai_study_hall_1795428133811.webp',
+  courseDesk: '/src/assets/images/gyansai_iit_course_1795428137053.webp',
+  toppers: '/src/assets/images/gyansai_topper_celebration_1795428136213.webp',
 };
 
 export const CLASS_LEVELS = [
@@ -56,7 +56,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   nav_active_color: '#FFBE1B',
   announcement_enabled: false,
   announcement_text:
-    'Admissions open for 2026–27 IIT-JEE, MHT-CET, 11th–12th Science, Foundation, and Engineering Mathematics batches — limited seats per batch.',
+    'Admissions open for 2027–28 Class 11th & 12th Maths, IIT-JEE (Main & Advanced), MHT-CET, Boards, Foundation, and Engineering Mathematics batches.',
   announcement_bg: '#FFBE1B',
   announcement_text_color: '#142A58',
   show_header_cta: true,
@@ -65,9 +65,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   show_floating_cta: false,
   floating_cta_label: 'Apply Now',
   floating_cta_link: '/admission',
-  hero_title: 'Where deep mathematical thinking meets consistent rank results',
+  hero_title: 'Class 11th & 12th Maths Coaching in Chhatrapati Sambhajinagar',
   hero_subtitle:
-    'Guided by Prof. Taterao Kendre (KT Sir) since 2009 in Chhatrapati Sambhajinagar — small batches, daily practice papers, and personal doubt solving.',
+    'Guided by Prof. Taterao Kendre (KT Sir) since 2009 in New Usmanpura — focused batches for JEE Main, JEE Advanced, MHT-CET, and Board Exams.',
   about_heading: 'Clarity in Concepts. Discipline in Practice. Confidence in Every Exam.',
   about_intro:
     'Founded in 2009 by Prof. Taterao Kendre (KT Sir) in New Usmanpura, Chhatrapati Sambhajinagar, Gyansai Maths IIT Center has built a trusted reputation for turning Mathematics from an exam bottleneck into a student’s strongest scoring subject.',
@@ -88,21 +88,30 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   stat_percentile_value: '99.8+',
   stat_percentile_label: 'Top Mathematics Percentiles Achieved by Students',
   popup_enabled: false,
-  popup_title: 'GMAT 2026 Scholarship & Admission Open',
+  popup_title: 'Admissions 2027–28 & Scholarship Test',
   popup_body:
-    'Register for the Gyansai Maths Aptitude & Scholarship Test for Class 10 moving to Class 11 IIT-JEE & MHT-CET batches. Merit scholarships up to 50% available.',
+    'Register for the Gyansai Maths Aptitude & Scholarship Test for Class 10 moving to Class 11 IIT-JEE & MHT-CET batches. Contact the campus office for the upcoming exam date.',
   popup_cta_label: 'Register Now',
-  popup_cta_link: '/admission',
-  seo_title: 'Gyansai Maths IIT Center | IIT-JEE, MHT-CET & Engineering Maths Coaching',
+  popup_cta_link: '/scholarship-test',
+  seo_title: 'Maths Classes in Chhatrapati Sambhajinagar | Gyansai',
   seo_description:
-    'Gyansai Maths IIT Center in New Usmanpura, Chhatrapati Sambhajinagar — dedicated IIT-JEE, MHT-CET, Boards, Foundation, and Engineering Mathematics coaching by Prof. Taterao Kendre (KT Sir) since 2009.',
+    'Class 11th and 12th Maths coaching by KT Sir in Chhatrapati Sambhajinagar for JEE Main, JEE Advanced, MHT-CET and Board Exams. Enquire about 2027 admissions.',
   seo_keywords:
-    'Gyansai Maths IIT Center, KT Sir Maths, IIT-JEE coaching Chhatrapati Sambhajinagar, MHT-CET Maths Aurangabad, Engineering Maths DBATU',
+    'Maths classes in Chhatrapati Sambhajinagar, Maths classes in Aurangabad, Maths coaching in Usmanpura, 11th Maths classes, 12th Maths classes, JEE Main Maths coaching, JEE Advanced Maths coaching, MHT-CET Maths classes, KT Sir Maths classes',
   footer_about:
     'Dedicated Mathematics and IIT-JEE coaching in New Usmanpura, Chhatrapati Sambhajinagar since 2009. Small batches, daily problem sets, weekly tests, and honest parent feedback.',
   footer_copyright: 'Gyansai Maths IIT Center, Chhatrapati Sambhajinagar. All rights reserved.',
   map_query: 'Sant Eknath Rang Mandir New Usmanpura Aurangabad',
   exam_portal_url: 'https://gyansaipp.vercel.app/',
+  postal_code: '431001',
+  batch_start_date_11th: '',
+  batch_start_date_12th: '',
+  scholarship_exam_date: '',
+  google_review_url: '',
+  google_maps_url: '',
+  instagram_url: '',
+  youtube_url: '',
+  facebook_url: '',
 };
 
 export const ABOUT_HIGHLIGHTS = [
@@ -362,7 +371,7 @@ export const DEFAULT_EXAMS: ExamNotice[] = [
     mode: 'Offline at New Usmanpura Campus',
     syllabus: 'Class 9 & 10 Algebra, Geometry, Trigonometry, Mensuration, and Logical Reasoning.',
     instructions: 'Carry school ID card and blue/black ballpoint pen. Reporting time is 9:30 AM. Top performers qualify for up to 50% tuition scholarship.',
-    status: 'open',
+    status: 'completed',
     registration_url: '/admission?course=Two-Year%20IIT-JEE%20(Main%20%2B%20Advanced)%20Integrated',
     display_order: 1,
     is_published: true,
@@ -378,7 +387,7 @@ export const DEFAULT_EXAMS: ExamNotice[] = [
     mode: 'Offline OMR & CBT Pattern',
     syllabus: 'Full Class 11 & 12 JEE Main Mathematics syllabus (Calculus, Coordinate Geometry, Algebra, Vectors & 3D).',
     instructions: 'Paper discussion and detailed error-analysis session by KT Sir immediately follows the result declaration.',
-    status: 'open',
+    status: 'completed',
     registration_url: 'https://gyansaipp.vercel.app/',
     display_order: 2,
     is_published: true,
@@ -394,7 +403,7 @@ export const DEFAULT_EXAMS: ExamNotice[] = [
     mode: 'Gyansai e-Exam Online Portal & Campus Hall',
     syllabus: '50 Questions (100 Marks) — 20% Class 11 + 80% Class 12 Maharashtra Board CET weightage.',
     instructions: 'Zero negative marking pattern. Detailed percentile predictor shared with students and parents.',
-    status: 'open',
+    status: 'completed',
     registration_url: 'https://gyansaipp.vercel.app/',
     display_order: 3,
     is_published: true,

@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckCircle2,
   Database,
+  Download,
   ExternalLink,
   FileText,
   Globe,
@@ -39,6 +40,8 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -199,6 +202,10 @@ export function AdminConsolePage() {
   const [dbBlogs, setDbBlogs] = useState<BlogPost[]>([]);
   const [dbEnquiries, setDbEnquiries] = useState<EnquiryRecord[]>([]);
   const [dbAdmissions, setDbAdmissions] = useState<AdmissionRecord[]>([]);
+  const [enqSearch, setEnqSearch] = useState('');
+  const [enqClassFilter, setEnqClassFilter] = useState<'all' | '11th' | '12th' | 'other'>('all');
+  const [enqStatusFilter, setEnqStatusFilter] = useState<string>('all');
+  const [enqSourceFilter, setEnqSourceFilter] = useState<string>('all');
 
   useEffect(() => {
     if (section && ALL_VALID_TABS.has(section)) {
@@ -233,17 +240,25 @@ export function AdminConsolePage() {
         enqSnap,
         admSnap,
       ] = await Promise.all([
-        getDocs(collection(db, 'courses')),
-        getDocs(collection(db, 'exams')),
-        getDocs(collection(db, 'lectures')),
-        getDocs(collection(db, 'results')),
-        getDocs(collection(db, 'faculty')),
-        getDocs(collection(db, 'testimonials')),
-        getDocs(collection(db, 'gallery_media')),
-        getDocs(collection(db, 'blogs')),
-        getDocs(collection(db, 'enquiries')),
-        getDocs(collection(db, 'admissions')),
+        getDocs(query(collection(db, 'courses'), limit(100))),
+        getDocs(query(collection(db, 'exams'), limit(100))),
+        getDocs(query(collection(db, 'lectures'), limit(100))),
+        getDocs(query(collection(db, 'results'), limit(100))),
+        getDocs(query(collection(db, 'faculty'), limit(100))),
+        getDocs(query(collection(db, 'testimonials'), limit(100))),
+        getDocs(query(collection(db, 'gallery_media'), limit(100))),
+        getDocs(query(collection(db, 'blogs'), limit(100))),
+        getDocs(query(collection(db, 'enquiries'), limit(250))),
+        getDocs(query(collection(db, 'admissions'), limit(250))),
       ]);
+
+      const toMillis = (ts: unknown): number => {
+        if (!ts || typeof ts !== 'object') return 0;
+        const maybeTs = ts as { toMillis?: () => number; seconds?: number };
+        if (typeof maybeTs.toMillis === 'function') return maybeTs.toMillis();
+        if (typeof maybeTs.seconds === 'number') return maybeTs.seconds * 1000;
+        return 0;
+      };
 
       setDbCourses(cSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Course, 'id'>) })));
       setDbExams(eSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ExamNotice, 'id'>) })));
@@ -262,10 +277,14 @@ export function AdminConsolePage() {
       setDbGallery(gSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<GalleryItem, 'id'>) })));
       setDbBlogs(bSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<BlogPost, 'id'>) })));
       setDbEnquiries(
-        enqSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<EnquiryRecord, 'id'>) }))
+        enqSnap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<EnquiryRecord, 'id'>) }))
+          .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt))
       );
       setDbAdmissions(
-        admSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AdmissionRecord, 'id'>) }))
+        admSnap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<AdmissionRecord, 'id'>) }))
+          .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt))
       );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to load admin records.');
@@ -364,6 +383,19 @@ export function AdminConsolePage() {
     updatedAt: serverTimestamp(),
   });
 
+  const buildGrowthSettingsPayload = (form: SiteSettings) => ({
+    postal_code: (form.postal_code || '431001').trim().slice(0, 12),
+    batch_start_date_11th: (form.batch_start_date_11th || '').trim().slice(0, 80),
+    batch_start_date_12th: (form.batch_start_date_12th || '').trim().slice(0, 80),
+    scholarship_exam_date: (form.scholarship_exam_date || '').trim().slice(0, 80),
+    google_review_url: (form.google_review_url || '').trim().slice(0, 400),
+    google_maps_url: (form.google_maps_url || '').trim().slice(0, 400),
+    instagram_url: (form.instagram_url || '').trim().slice(0, 300),
+    youtube_url: (form.youtube_url || '').trim().slice(0, 300),
+    facebook_url: (form.facebook_url || '').trim().slice(0, 300),
+    updatedAt: serverTimestamp(),
+  });
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -372,6 +404,7 @@ export function AdminConsolePage() {
       await Promise.all([
         setDoc(doc(db, 'settings', 'site'), buildCoreSitePayload(siteForm)),
         setDoc(doc(db, 'settings', 'pages'), buildPagesSettingsPayload(siteForm)),
+        setDoc(doc(db, 'settings', 'growth'), buildGrowthSettingsPayload(siteForm)),
       ]);
       await refreshSiteData();
       notify('Changes saved and live on the website immediately.');
@@ -393,6 +426,7 @@ export function AdminConsolePage() {
       await Promise.all([
         setDoc(doc(db, 'settings', 'site'), buildCoreSitePayload(DEFAULT_SITE_SETTINGS)),
         setDoc(doc(db, 'settings', 'pages'), buildPagesSettingsPayload(DEFAULT_SITE_SETTINGS)),
+        setDoc(doc(db, 'settings', 'growth'), buildGrowthSettingsPayload(DEFAULT_SITE_SETTINGS)),
       ]);
       for (const c of DEFAULT_COURSES) {
         const { id, ...rest } = c;
@@ -1570,6 +1604,56 @@ export function AdminConsolePage() {
                     onChange={(e) => setSiteForm({ ...siteForm, seo_keywords: e.target.value })}
                   />
                 </div>
+                <div className="border-t border-slate-200 pt-5">
+                  <h2 className="text-sm font-bold text-[#142A58]">
+                    Editable 2027–28 Batch &amp; Scholarship Dates
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Leave blank until officially confirmed — the website will display &ldquo;Contact
+                    campus office for confirmed date&rdquo; instead of inventing a date.
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        Class 11th Batch Start Date
+                      </label>
+                      <input
+                        className={adminInputCls}
+                        placeholder="e.g., 15 April 2027"
+                        value={siteForm.batch_start_date_11th || ''}
+                        onChange={(e) =>
+                          setSiteForm({ ...siteForm, batch_start_date_11th: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        Class 12th Batch Start Date
+                      </label>
+                      <input
+                        className={adminInputCls}
+                        placeholder="e.g., 10 March 2027"
+                        value={siteForm.batch_start_date_12th || ''}
+                        onChange={(e) =>
+                          setSiteForm({ ...siteForm, batch_start_date_12th: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        Scholarship Test (GMAT) Date
+                      </label>
+                      <input
+                        className={adminInputCls}
+                        placeholder="e.g., Sunday, 28 March 2027"
+                        value={siteForm.scholarship_exam_date || ''}
+                        onChange={(e) =>
+                          setSiteForm({ ...siteForm, scholarship_exam_date: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
                 <SaveButton />
               </form>
             </div>
@@ -1704,6 +1788,90 @@ export function AdminConsolePage() {
                     onChange={(e) => setSiteForm({ ...siteForm, map_query: e.target.value })}
                   />
                 </div>
+                <div className="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Postal / PIN Code (Centrally Configured)
+                    </label>
+                    <input
+                      className={`${adminInputCls} font-mono-num`}
+                      maxLength={6}
+                      placeholder="431001"
+                      value={siteForm.postal_code || '431001'}
+                      onChange={(e) =>
+                        setSiteForm({ ...siteForm, postal_code: e.target.value.replace(/\D/g, '') })
+                      }
+                    />
+                    <p className="mt-1 text-[11px] text-amber-700">
+                      Currently 431001. Please confirm against Google Business Profile (431005) before changing.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Official Google Maps Listing URL (optional)
+                    </label>
+                    <input
+                      className={adminInputCls}
+                      placeholder="https://maps.app.goo.gl/..."
+                      value={siteForm.google_maps_url || ''}
+                      onChange={(e) =>
+                        setSiteForm({ ...siteForm, google_maps_url: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Google Review URL (optional)
+                  </label>
+                  <input
+                    className={adminInputCls}
+                    placeholder="https://g.page/r/.../review"
+                    value={siteForm.google_review_url || ''}
+                    onChange={(e) =>
+                      setSiteForm({ ...siteForm, google_review_url: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Instagram URL (optional)
+                    </label>
+                    <input
+                      className={adminInputCls}
+                      placeholder="https://instagram.com/..."
+                      value={siteForm.instagram_url || ''}
+                      onChange={(e) =>
+                        setSiteForm({ ...siteForm, instagram_url: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      YouTube URL (optional)
+                    </label>
+                    <input
+                      className={adminInputCls}
+                      placeholder="https://youtube.com/@..."
+                      value={siteForm.youtube_url || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, youtube_url: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                      Facebook URL (optional)
+                    </label>
+                    <input
+                      className={adminInputCls}
+                      placeholder="https://facebook.com/..."
+                      value={siteForm.facebook_url || ''}
+                      onChange={(e) =>
+                        setSiteForm({ ...siteForm, facebook_url: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
                 <SaveButton />
               </form>
             </div>
@@ -1781,75 +1949,268 @@ export function AdminConsolePage() {
           )}
 
           {/* 15. ENQUIRIES */}
-          {activeTab === 'enquiries' && (
-            <div className="space-y-6">
-              <div>
-                <h1 className="display-face text-2xl font-bold text-[#142A58]">
-                  Student &amp; Parent Enquiries ({dbEnquiries.length})
-                </h1>
-                <p className="mt-1 text-sm text-slate-500">
-                  Callback requests submitted via the Homepage and Contact page.
-                </p>
-              </div>
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                {dbEnquiries.length === 0 ? (
-                  <p className="p-6 text-sm text-slate-500">No enquiries submitted yet.</p>
-                ) : (
-                  <div className="divide-y divide-slate-100">
-                    {dbEnquiries.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
+          {activeTab === 'enquiries' &&
+            (() => {
+              const sources = Array.from(
+                new Set(dbEnquiries.map((e) => (e.source || 'website').trim()).filter(Boolean))
+              );
+              const q = enqSearch.trim().toLowerCase();
+              const is11 = (cls?: string) => /11/.test(cls || '');
+              const is12 = (cls?: string) => /12/.test(cls || '');
+              const count11 = dbEnquiries.filter((e) => is11(e.class_level)).length;
+              const count12 = dbEnquiries.filter((e) => is12(e.class_level)).length;
+              const countOther = dbEnquiries.length - count11 - count12;
+
+              const filteredEnquiries = dbEnquiries.filter((item) => {
+                if (enqClassFilter === '11th' && !is11(item.class_level)) return false;
+                if (enqClassFilter === '12th' && !is12(item.class_level)) return false;
+                if (enqClassFilter === 'other' && (is11(item.class_level) || is12(item.class_level)))
+                  return false;
+                if (enqStatusFilter !== 'all' && item.status !== enqStatusFilter) return false;
+                if (
+                  enqSourceFilter !== 'all' &&
+                  (item.source || 'website') !== enqSourceFilter
+                )
+                  return false;
+                if (!q) return true;
+                return [
+                  item.reference_code,
+                  item.student_name,
+                  item.phone,
+                  item.class_level,
+                  item.course_name,
+                  item.source,
+                  item.utm_source,
+                  item.utm_campaign,
+                  item.message,
+                ]
+                  .filter(Boolean)
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(q);
+              });
+
+              const csvEscape = (val: unknown): string => {
+                let s = String(val ?? '').replace(/\r?\n/g, ' ');
+                if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+                return `"${s.replaceAll('"', '""')}"`;
+              };
+
+              const handleExportCsv = () => {
+                const headers = [
+                  'Reference Code',
+                  'Student Name',
+                  'Phone',
+                  'Class',
+                  'Target Exam / Programme',
+                  'Status',
+                  'Source',
+                  'UTM Source',
+                  'UTM Medium',
+                  'UTM Campaign',
+                  'GCLID',
+                  'Landing Page',
+                  'Message',
+                ];
+                const rows = filteredEnquiries.map((item) => [
+                  item.reference_code || '',
+                  item.student_name,
+                  item.phone,
+                  item.class_level || '',
+                  item.course_name || '',
+                  item.status,
+                  item.source || 'website',
+                  item.utm_source || '',
+                  item.utm_medium || '',
+                  item.utm_campaign || '',
+                  item.gclid || '',
+                  item.landing_page || '',
+                  item.message || '',
+                ]);
+                const csv = [headers, ...rows].map((r) => r.map(csvEscape).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `gyansai-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              };
+
+              return (
+                <div className="space-y-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                      <h1 className="display-face text-2xl font-bold text-[#142A58]">
+                        Student &amp; Parent Enquiries ({filteredEnquiries.length} /{' '}
+                        {dbEnquiries.length})
+                      </h1>
+                      <p className="mt-1 text-sm text-slate-500">
+                        Separate Class 11th &amp; Class 12th lead filters, campaign source tracking,
+                        counselling pipeline, and CSV export.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleExportCsv}
+                      disabled={filteredEnquiries.length === 0}
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#142A58] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1F386B] disabled:opacity-50"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Export CSV ({filteredEnquiries.length})</span>
+                    </button>
+                  </div>
+
+                  {/* Class 11th / Class 12th Quick Tabs */}
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'all', label: `All Leads (${dbEnquiries.length})` },
+                      { id: '11th', label: `Class 11th (${count11})` },
+                      { id: '12th', label: `Class 12th (${count12})` },
+                      { id: 'other', label: `Other (${countOther})` },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() =>
+                          setEnqClassFilter(tab.id as 'all' | '11th' | '12th' | 'other')
+                        }
+                        className={`rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                          enqClassFilter === tab.id
+                            ? 'bg-[#AA2451] text-white'
+                            : 'border border-slate-200 bg-white text-[#142A58] hover:bg-slate-50'
+                        }`}
                       >
-                        <div className="space-y-1">
-                          <p className="text-sm font-bold text-[#142A58]">
-                            {item.student_name}{' '}
-                            {item.parent_name && (
-                              <span className="font-normal text-slate-500">
-                                (Parent: {item.parent_name})
-                              </span>
-                            )}
-                          </p>
-                          <p className="font-mono-num text-xs text-slate-600">
-                            {item.phone} {item.email ? `· ${item.email}` : ''}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {item.class_level || 'Class not specified'} ·{' '}
-                            {item.course_name || 'General enquiry'}
-                          </p>
-                          {item.message && (
-                            <p className="text-xs text-slate-700">Note: {item.message}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <select
-                            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold"
-                            value={item.status}
-                            onChange={(e) =>
-                              void handleUpdateLeadStatus('enquiries', item.id, e.target.value)
-                            }
-                          >
-                            <option value="new">New</option>
-                            <option value="contacted">Contacted</option>
-                            <option value="converted">Converted</option>
-                            <option value="closed">Closed</option>
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteDoc('enquiries', item.id)}
-                            className="rounded-lg p-2 text-red-600 hover:bg-red-50"
-                            aria-label="Delete enquiry"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
+                        {tab.label}
+                      </button>
                     ))}
                   </div>
-                )}
-              </div>
-            </div>
-          )}
+
+                  {/* Search, Status & Source Filters */}
+                  <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
+                    <div className="relative">
+                      <Search
+                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="search"
+                        placeholder="Search name, phone, ref code..."
+                        className={`${adminInputCls} pl-9`}
+                        value={enqSearch}
+                        onChange={(e) => setEnqSearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      className={adminInputCls}
+                      value={enqStatusFilter}
+                      onChange={(e) => setEnqStatusFilter(e.target.value)}
+                    >
+                      <option value="all">All statuses</option>
+                      <option value="new">New</option>
+                      <option value="contacted">Contacted</option>
+                      <option value="counselling">Counselling</option>
+                      <option value="converted">Admission Confirmed</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                    <select
+                      className={adminInputCls}
+                      value={enqSourceFilter}
+                      onChange={(e) => setEnqSourceFilter(e.target.value)}
+                    >
+                      <option value="all">All lead sources</option>
+                      {sources.map((src) => (
+                        <option key={src} value={src}>
+                          {src}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    {filteredEnquiries.length === 0 ? (
+                      <p className="p-6 text-sm text-slate-500">
+                        No enquiries match the selected filters.
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-slate-100">
+                        {filteredEnquiries.map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                {item.reference_code && (
+                                  <span className="font-mono-num rounded bg-[#142A58]/8 px-2 py-0.5 text-[11px] font-bold text-[#142A58]">
+                                    {item.reference_code}
+                                  </span>
+                                )}
+                                <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                                  Source: {item.source || 'website'}
+                                </span>
+                                {item.utm_source && (
+                                  <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                                    UTM: {item.utm_source}
+                                    {item.utm_campaign ? ` / ${item.utm_campaign}` : ''}
+                                  </span>
+                                )}
+                                {item.gclid && (
+                                  <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                    Google Ads (GCLID)
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm font-bold text-[#142A58]">
+                                {item.student_name}{' '}
+                                {item.parent_name && (
+                                  <span className="font-normal text-slate-500">
+                                    (Parent: {item.parent_name})
+                                  </span>
+                                )}
+                              </p>
+                              <p className="font-mono-num text-xs text-slate-600">
+                                {item.phone} {item.email ? `· ${item.email}` : ''}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {item.class_level || 'Class not specified'} ·{' '}
+                                {item.course_name || 'General enquiry'}
+                              </p>
+                              {item.message && (
+                                <p className="text-xs text-slate-700">Note: {item.message}</p>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <select
+                                className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold"
+                                value={item.status}
+                                onChange={(e) =>
+                                  void handleUpdateLeadStatus('enquiries', item.id, e.target.value)
+                                }
+                              >
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="counselling">Counselling</option>
+                                <option value="converted">Admission Confirmed</option>
+                                <option value="closed">Closed</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteDoc('enquiries', item.id)}
+                                className="rounded-lg p-2 text-red-600 hover:bg-red-50"
+                                aria-label="Delete enquiry"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
           {/* 16. ADMISSIONS */}
           {activeTab === 'admissions' && (
@@ -1859,7 +2220,7 @@ export function AdminConsolePage() {
                   Admission Applications ({dbAdmissions.length})
                 </h1>
                 <p className="mt-1 text-sm text-slate-500">
-                  Formal admission requests with generated reference codes.
+                  Formal admission requests with generated reference codes and campaign attribution.
                 </p>
               </div>
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
@@ -1873,9 +2234,22 @@ export function AdminConsolePage() {
                         className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="space-y-1">
-                          <p className="font-mono-num text-xs font-bold text-[#AA2451]">
-                            {item.reference_code}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-mono-num text-xs font-bold text-[#AA2451]">
+                              {item.reference_code}
+                            </p>
+                            {item.utm_source && (
+                              <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                                UTM: {item.utm_source}
+                                {item.utm_campaign ? ` / ${item.utm_campaign}` : ''}
+                              </span>
+                            )}
+                            {item.gclid && (
+                              <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                Google Ads
+                              </span>
+                            )}
+                          </div>
                           <p className="text-sm font-bold text-[#142A58]">
                             {item.student_name}{' '}
                             <span className="font-normal text-slate-500">

@@ -137,6 +137,24 @@ service cloud.firestore {
         (!('updatedAt' in data) || data.updatedAt == request.time);
     }
 
+    function isValidSiteGrowthSettings(data) {
+      return data.keys().hasOnly([
+          'postal_code', 'batch_start_date_11th', 'batch_start_date_12th',
+          'scholarship_exam_date', 'google_review_url', 'google_maps_url',
+          'instagram_url', 'youtube_url', 'facebook_url', 'updatedAt'
+        ]) &&
+        optStr(data.get('postal_code', ''), 12) &&
+        optStr(data.get('batch_start_date_11th', ''), 80) &&
+        optStr(data.get('batch_start_date_12th', ''), 80) &&
+        optStr(data.get('scholarship_exam_date', ''), 80) &&
+        optStr(data.get('google_review_url', ''), 400) &&
+        optStr(data.get('google_maps_url', ''), 400) &&
+        optStr(data.get('instagram_url', ''), 300) &&
+        optStr(data.get('youtube_url', ''), 300) &&
+        optStr(data.get('facebook_url', ''), 300) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
     function isValidCourse(data) {
       return data.keys().hasAll(['slug', 'name', 'category', 'admission_status', 'is_published']) &&
         data.keys().hasOnly([
@@ -299,20 +317,33 @@ service cloud.firestore {
     function isValidEnquiry(data) {
       return data.keys().hasAll(['student_name', 'phone', 'status', 'createdAt']) &&
         data.keys().hasOnly([
-          'student_name', 'parent_name', 'phone', 'email', 'class_level',
-          'course_name', 'preferred_batch', 'message', 'source', 'status', 'createdAt'
+          'reference_code', 'student_name', 'parent_name', 'phone', 'email', 'class_level',
+          'course_name', 'preferred_batch', 'message', 'source',
+          'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+          'gclid', 'gbraid', 'wbraid', 'landing_page',
+          'status', 'createdAt'
         ]) &&
         data.student_name is string && data.student_name.size() >= 2 && data.student_name.size() <= 120 &&
         data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 20 && data.phone.matches('^[+0-9\\s()\\-]{10,20}$') &&
-        data.status in ['new', 'contacted', 'converted', 'closed'] &&
+        data.status in ['new', 'contacted', 'counselling', 'converted', 'closed'] &&
         data.createdAt is timestamp &&
-        isOptionalString(data, 'parent_name', 120) &&
-        isOptionalString(data, 'email', 120) &&
-        isOptionalString(data, 'class_level', 80) &&
-        isOptionalString(data, 'course_name', 160) &&
-        isOptionalString(data, 'preferred_batch', 80) &&
-        isOptionalString(data, 'message', 1000) &&
-        isOptionalString(data, 'source', 60);
+        (!('reference_code' in data) || (data.reference_code is string && data.reference_code.size() >= 6 && data.reference_code.size() <= 24 && data.reference_code.matches('^GSM-[A-Z0-9\\-]+$'))) &&
+        optStr(data.get('parent_name', ''), 120) &&
+        optStr(data.get('email', ''), 120) &&
+        optStr(data.get('class_level', ''), 80) &&
+        optStr(data.get('course_name', ''), 160) &&
+        optStr(data.get('preferred_batch', ''), 80) &&
+        optStr(data.get('message', ''), 1000) &&
+        optStr(data.get('source', ''), 60) &&
+        optStr(data.get('utm_source', ''), 100) &&
+        optStr(data.get('utm_medium', ''), 100) &&
+        optStr(data.get('utm_campaign', ''), 120) &&
+        optStr(data.get('utm_content', ''), 120) &&
+        optStr(data.get('utm_term', ''), 120) &&
+        optStr(data.get('gclid', ''), 160) &&
+        optStr(data.get('gbraid', ''), 160) &&
+        optStr(data.get('wbraid', ''), 160) &&
+        optStr(data.get('landing_page', ''), 160);
     }
 
     function isValidAdmission(data) {
@@ -320,7 +351,10 @@ service cloud.firestore {
         data.keys().hasOnly([
           'reference_code', 'student_name', 'parent_name', 'phone', 'email',
           'class_level', 'course_name', 'preferred_batch', 'school', 'address',
-          'message', 'status', 'createdAt'
+          'message', 'source',
+          'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+          'gclid', 'gbraid', 'wbraid', 'landing_page',
+          'status', 'createdAt'
         ]) &&
         data.reference_code is string && data.reference_code.size() >= 6 && data.reference_code.size() <= 20 && data.reference_code.matches('^GSM-[A-Z0-9]{4,12}$') &&
         data.student_name is string && data.student_name.size() >= 2 && data.student_name.size() <= 120 &&
@@ -329,12 +363,22 @@ service cloud.firestore {
         data.class_level is string && data.class_level.size() >= 2 && data.class_level.size() <= 80 &&
         data.status in ['pending', 'reviewed', 'confirmed', 'archived'] &&
         data.createdAt is timestamp &&
-        isOptionalString(data, 'email', 120) &&
-        isOptionalString(data, 'course_name', 160) &&
-        isOptionalString(data, 'preferred_batch', 80) &&
-        isOptionalString(data, 'school', 160) &&
-        isOptionalString(data, 'address', 300) &&
-        isOptionalString(data, 'message', 1000);
+        optStr(data.get('email', ''), 120) &&
+        optStr(data.get('course_name', ''), 160) &&
+        optStr(data.get('preferred_batch', ''), 80) &&
+        optStr(data.get('school', ''), 160) &&
+        optStr(data.get('address', ''), 300) &&
+        optStr(data.get('message', ''), 1000) &&
+        optStr(data.get('source', ''), 60) &&
+        optStr(data.get('utm_source', ''), 100) &&
+        optStr(data.get('utm_medium', ''), 100) &&
+        optStr(data.get('utm_campaign', ''), 120) &&
+        optStr(data.get('utm_content', ''), 120) &&
+        optStr(data.get('utm_term', ''), 120) &&
+        optStr(data.get('gclid', ''), 160) &&
+        optStr(data.get('gbraid', ''), 160) &&
+        optStr(data.get('wbraid', ''), 160) &&
+        optStr(data.get('landing_page', ''), 160);
     }
 
     function isValidAdminUser(data) {
@@ -381,6 +425,18 @@ service cloud.firestore {
           'popup_enabled', 'popup_title', 'popup_body', 'popup_cta_label', 'popup_cta_link',
           'seo_title', 'seo_description', 'seo_keywords',
           'footer_copyright', 'map_query', 'exam_portal_url', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/growth {
+      allow get: if true;
+      allow create: if isAdmin() && isValidSiteGrowthSettings(incoming());
+      allow update: if isAdmin() && isValidSiteGrowthSettings(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'postal_code', 'batch_start_date_11th', 'batch_start_date_12th',
+          'scholarship_exam_date', 'google_review_url', 'google_maps_url',
+          'instagram_url', 'youtube_url', 'facebook_url', 'updatedAt'
         ]);
       allow delete: if isAdmin();
     }

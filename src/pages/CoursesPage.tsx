@@ -13,7 +13,7 @@ export function CoursesPage() {
   usePageSeo({
     title: 'Maths Courses: JEE Main, Advanced, MHT-CET & 11th–12th Boards | Gyansai',
     description:
-      'Explore Mathematics coaching programmes in New Usmanpura, Chhatrapati Sambhajinagar for Class 11 & 12 HSC/CBSE Boards, JEE Main & Advanced, MHT-CET, Dropper, BITSAT, NDA, Foundation & DBATU Maths.',
+      'Explore Maths batches in New Usmanpura, Chhatrapati Sambhajinagar for Class 11–12 Boards, JEE Main & Advanced, MHT-CET, Dropper, Foundation & DBATU Maths.',
     path: '/courses',
     jsonLd: [
       buildBreadcrumbSchema([

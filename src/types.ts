@@ -54,6 +54,15 @@ export interface SiteSettings {
   footer_copyright: string;
   map_query: string;
   exam_portal_url: string;
+  postal_code?: string;
+  batch_start_date_11th?: string;
+  batch_start_date_12th?: string;
+  scholarship_exam_date?: string;
+  google_review_url?: string;
+  google_maps_url?: string;
+  instagram_url?: string;
+  youtube_url?: string;
+  facebook_url?: string;
 }
 
 export interface Course {
@@ -174,6 +183,7 @@ export interface BlogPost {
 
 export interface EnquiryRecord {
   id: string;
+  reference_code?: string;
   student_name: string;
   parent_name?: string;
   phone: string;
@@ -183,7 +193,16 @@ export interface EnquiryRecord {
   preferred_batch?: string;
   message?: string;
   source?: string;
-  status: 'new' | 'contacted' | 'converted' | 'closed';
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  landing_page?: string;
+  status: 'new' | 'contacted' | 'counselling' | 'converted' | 'closed';
   createdAt?: unknown;
 }
 
@@ -200,6 +219,16 @@ export interface AdmissionRecord {
   school?: string;
   address?: string;
   message?: string;
+  source?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
+  landing_page?: string;
   status: 'pending' | 'reviewed' | 'confirmed' | 'archived';
   createdAt?: unknown;
 }

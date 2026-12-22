@@ -4,7 +4,13 @@ import { ABOUT_HIGHLIGHTS, APPROACH_STEPS, ASSETS } from '../data/gyansaiData';
 import { useSite } from '../context/SiteContext';
 import { DualTitle, PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
-import { buildBreadcrumbSchema, buildOrganizationSchema, usePageSeo } from '../seo/seoUtils';
+import {
+  buildBreadcrumbSchema,
+  buildFounderPersonSchema,
+  buildLocalBusinessSchema,
+  buildOrganizationSchema,
+  usePageSeo,
+} from '../seo/seoUtils';
 
 export function AboutPage() {
   const { site } = useSite();
@@ -16,6 +22,8 @@ export function AboutPage() {
     path: '/about',
     jsonLd: [
       buildOrganizationSchema(site),
+      buildLocalBusinessSchema(site),
+      buildFounderPersonSchema(site),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'About', path: '/about' },
@@ -122,13 +130,27 @@ export function AboutPage() {
               </h3>
               <p className="mt-2 text-sm text-white/80">{site.address}</p>
             </div>
-            <Link
-              to="/admission"
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#AA2451] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#8E1C42]"
-            >
-              <span>Apply for Admission</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/courses"
+                className="inline-flex items-center whitespace-nowrap rounded-lg border border-white/35 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                Explore Courses
+              </Link>
+              <Link
+                to="/faculty"
+                className="inline-flex items-center whitespace-nowrap rounded-lg border border-white/35 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                Meet KT Sir
+              </Link>
+              <Link
+                to="/admission"
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#AA2451] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#8E1C42]"
+              >
+                <span>Apply for Admission</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

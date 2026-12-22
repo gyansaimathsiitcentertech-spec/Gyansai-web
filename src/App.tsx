@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { usePageSeo } from './seo/seoUtils';
@@ -19,7 +20,25 @@ import { ContactPage } from './pages/ContactPage';
 import { AdmissionPage } from './pages/AdmissionPage';
 import { LegalPage } from './pages/LegalPage';
 import { LoginPage } from './pages/LoginPage';
-import { AdminConsolePage } from './pages/AdminConsolePage';
+import {
+  Class11MathsPage,
+  Class12MathsPage,
+  JeeMathsPage,
+  MhtCetMathsPage,
+  ScholarshipTestPage,
+} from './pages/LandingPages';
+
+const AdminConsolePage = lazy(() =>
+  import('./pages/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage }))
+);
+
+function AdminLoadingFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB] text-sm font-semibold text-[#1F386B]">
+      Loading Administrator Console...
+    </div>
+  );
+}
 
 function NotFoundPage() {
   const { pathname } = useLocation();
@@ -70,13 +89,32 @@ export default function App() {
                 <Route path="/blogs/:slug" element={<BlogDetailPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/admission" element={<AdmissionPage />} />
+                <Route path="/11th-maths-classes" element={<Class11MathsPage />} />
+                <Route path="/12th-maths-classes" element={<Class12MathsPage />} />
+                <Route path="/jee-maths-coaching" element={<JeeMathsPage />} />
+                <Route path="/mht-cet-maths-coaching" element={<MhtCetMathsPage />} />
+                <Route path="/scholarship-test" element={<ScholarshipTestPage />} />
                 <Route path="/privacy-policy" element={<LegalPage mode="privacy" />} />
                 <Route path="/terms" element={<LegalPage mode="terms" />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/admin" element={<AdminConsolePage />} />
-              <Route path="/admin/:section" element={<AdminConsolePage />} />
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={<AdminLoadingFallback />}>
+                    <AdminConsolePage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/admin/:section"
+                element={
+                  <Suspense fallback={<AdminLoadingFallback />}>
+                    <AdminConsolePage />
+                  </Suspense>
+                }
+              />
             </Routes>
           </BrowserRouter>
         </SiteProvider>

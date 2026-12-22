@@ -72,6 +72,23 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "SiteGrowthSettings": {
+      "title": "SiteGrowthSettings",
+      "description": "Configurable local SEO postal code, editable 2027-28 batch and scholarship dates, Google Maps/Review URLs, and optional social links stored at settings/growth.",
+      "type": "object",
+      "properties": {
+        "postal_code": { "type": "string", "maxLength": 12 },
+        "batch_start_date_11th": { "type": "string", "maxLength": 80 },
+        "batch_start_date_12th": { "type": "string", "maxLength": 80 },
+        "scholarship_exam_date": { "type": "string", "maxLength": 80 },
+        "google_review_url": { "type": "string", "maxLength": 400 },
+        "google_maps_url": { "type": "string", "maxLength": 400 },
+        "instagram_url": { "type": "string", "maxLength": 300 },
+        "youtube_url": { "type": "string", "maxLength": 300 },
+        "facebook_url": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "Course": {
       "title": "Course",
       "description": "Academic or competitive exam coaching course offered by Gyansai Maths IIT Center.",
@@ -233,6 +250,7 @@
       "description": "Prospective student or parent callback request containing PII (Admin-only reads).",
       "type": "object",
       "properties": {
+        "reference_code": { "type": "string", "minLength": 6, "maxLength": 24, "pattern": "^GSM-[A-Z0-9-]+$" },
         "student_name": { "type": "string", "minLength": 2, "maxLength": 120 },
         "parent_name": { "type": "string", "maxLength": 120 },
         "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^[+0-9\\s()-]{10,20}$" },
@@ -242,7 +260,16 @@
         "preferred_batch": { "type": "string", "maxLength": 80 },
         "message": { "type": "string", "maxLength": 1000 },
         "source": { "type": "string", "maxLength": 60 },
-        "status": { "type": "string", "enum": ["new", "contacted", "converted", "closed"] },
+        "utm_source": { "type": "string", "maxLength": 100 },
+        "utm_medium": { "type": "string", "maxLength": 100 },
+        "utm_campaign": { "type": "string", "maxLength": 120 },
+        "utm_content": { "type": "string", "maxLength": 120 },
+        "utm_term": { "type": "string", "maxLength": 120 },
+        "gclid": { "type": "string", "maxLength": 160 },
+        "gbraid": { "type": "string", "maxLength": 160 },
+        "wbraid": { "type": "string", "maxLength": 160 },
+        "landing_page": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["new", "contacted", "counselling", "converted", "closed"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["student_name", "phone", "status", "createdAt"]
@@ -263,6 +290,16 @@
         "school": { "type": "string", "maxLength": 160 },
         "address": { "type": "string", "maxLength": 300 },
         "message": { "type": "string", "maxLength": 1000 },
+        "source": { "type": "string", "maxLength": 60 },
+        "utm_source": { "type": "string", "maxLength": 100 },
+        "utm_medium": { "type": "string", "maxLength": 100 },
+        "utm_campaign": { "type": "string", "maxLength": 120 },
+        "utm_content": { "type": "string", "maxLength": 120 },
+        "utm_term": { "type": "string", "maxLength": 120 },
+        "gclid": { "type": "string", "maxLength": 160 },
+        "gbraid": { "type": "string", "maxLength": 160 },
+        "wbraid": { "type": "string", "maxLength": 160 },
+        "landing_page": { "type": "string", "maxLength": 160 },
         "status": { "type": "string", "enum": ["pending", "reviewed", "confirmed", "archived"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
@@ -288,6 +325,10 @@
     "/settings/pages": {
       "schema": { "$ref": "#/entities/SitePageSettings" },
       "description": "Extended CMS settings for founder message, courses header, homepage visibility toggles, counter stats, popup, SEO, copyright, and map query."
+    },
+    "/settings/growth": {
+      "schema": { "$ref": "#/entities/SiteGrowthSettings" },
+      "description": "Configurable postal code, editable 2027-28 batch and scholarship dates, Google review/map URLs, and optional social links."
     },
     "/courses/{courseId}": {
       "schema": { "$ref": "#/entities/Course" },

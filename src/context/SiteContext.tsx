@@ -34,6 +34,7 @@ import type {
   Testimonial,
   VideoLecture,
 } from '../types';
+import { getLeadAttribution } from '../utils/analytics';
 
 interface SiteContextValue {
   site: SiteSettings;
@@ -57,7 +58,7 @@ interface SiteContextValue {
     preferred_batch?: string;
     message?: string;
     source?: string;
-  }) => Promise<{ ok: boolean; error?: string }>;
+  }) => Promise<{ ok: boolean; referenceCode?: string; error?: string }>;
   submitAdmission: (payload: {
     student_name: string;
     parent_name: string;
@@ -106,6 +107,7 @@ async function fetchPublishedCollection<T extends { id: string; display_order?: 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const coreSettingsRef = useRef<Partial<SiteSettings>>({});
   const pageSettingsRef = useRef<Partial<SiteSettings>>({});
+  const growthSettingsRef = useRef<Partial<SiteSettings>>({});
 
   const [site, setSite] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [courses, setCourses] = useState<Course[]>(DEFAULT_COURSES);
@@ -123,6 +125,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       ...DEFAULT_SITE_SETTINGS,
       ...coreSettingsRef.current,
       ...pageSettingsRef.current,
+      ...growthSettingsRef.current,
     });
   }, []);
 
@@ -131,6 +134,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       const [
         siteSnap,
         pagesSnap,
+        growthSnap,
         coursesList,
         examsList,
         resultsList,
@@ -142,6 +146,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       ] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')).catch(() => null),
         getDoc(doc(db, 'settings', 'pages')).catch(() => null),
+        getDoc(doc(db, 'settings', 'growth')).catch(() => null),
         fetchPublishedCollection<Course>('courses', DEFAULT_COURSES),
         fetchPublishedCollection<ExamNotice>('exams', DEFAULT_EXAMS),
         fetchPublishedCollection<StudentResult>('results', DEFAULT_RESULTS),
@@ -157,6 +162,9 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       }
       if (pagesSnap && pagesSnap.exists()) {
         pageSettingsRef.current = pagesSnap.data() as Partial<SiteSettings>;
+      }
+      if (growthSnap && growthSnap.exists()) {
+        growthSettingsRef.current = growthSnap.data() as Partial<SiteSettings>;
       }
       mergeSiteState();
 
@@ -207,6 +215,21 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         },
         (err) => {
           console.warn('Page settings listener fallback:', err);
+        }
+      )
+    );
+
+    unsubs.push(
+      onSnapshot(
+        doc(db, 'settings', 'growth'),
+        (snap) => {
+          if (snap.exists()) {
+            growthSettingsRef.current = snap.data() as Partial<SiteSettings>;
+            mergeSiteState();
+          }
+        },
+        (err) => {
+          console.warn('Growth settings listener fallback:', err);
         }
       )
     );
@@ -285,7 +308,10 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       message?: string;
       source?: string;
     }) => {
+      const referenceCode = `GSM-E${generateReferenceCode().slice(4)}`;
+      const attribution = getLeadAttribution();
       const clean: Record<string, unknown> = {
+        reference_code: referenceCode,
         student_name: payload.student_name.trim().slice(0, 120),
         phone: payload.phone.trim().slice(0, 20),
         status: 'new',
@@ -299,10 +325,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         clean.preferred_batch = payload.preferred_batch.trim().slice(0, 80);
       if (payload.message?.trim()) clean.message = payload.message.trim().slice(0, 1000);
       if (payload.source?.trim()) clean.source = payload.source.trim().slice(0, 60);
+      Object.entries(attribution).forEach(([k, v]) => {
+        if (v) clean[k] = v;
+      });
 
       try {
         await addDoc(collection(db, 'enquiries'), clean);
-        return { ok: true };
+        return { ok: true, referenceCode };
       } catch (err) {
         try {
           handleFirestoreError(err, OperationType.CREATE, 'enquiries');
@@ -329,14 +358,17 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       school?: string;
       address?: string;
       message?: string;
+      source?: string;
     }) => {
       const referenceCode = generateReferenceCode();
+      const attribution = getLeadAttribution();
       const clean: Record<string, unknown> = {
         reference_code: referenceCode,
         student_name: payload.student_name.trim().slice(0, 120),
         parent_name: payload.parent_name.trim().slice(0, 120),
         phone: payload.phone.trim().slice(0, 20),
         class_level: payload.class_level.trim().slice(0, 80),
+        source: (payload.source || 'admission-page').trim().slice(0, 60),
         status: 'pending',
         createdAt: serverTimestamp(),
       };
@@ -347,6 +379,9 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       if (payload.school?.trim()) clean.school = payload.school.trim().slice(0, 160);
       if (payload.address?.trim()) clean.address = payload.address.trim().slice(0, 300);
       if (payload.message?.trim()) clean.message = payload.message.trim().slice(0, 1000);
+      Object.entries(attribution).forEach(([k, v]) => {
+        if (v) clean[k] = v;
+      });
 
       try {
         await addDoc(collection(db, 'admissions'), clean);

@@ -3,10 +3,19 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!sitemap\\.xml$|robots\\.txt$|assets/|src/assets/).*)",
+      "source": "/courses/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/blogs/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:section",
+      "destination": "/admin/index.html"
     }
   ],
   "headers": [

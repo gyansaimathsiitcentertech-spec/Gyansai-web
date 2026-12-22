@@ -97,11 +97,11 @@ export function LectureModal({
                   >
                     Book a Demo Lecture
                   </Link>
-                  {lecture.video_url && (
+                  {lecture.video_url && /^https?:\/\//i.test(lecture.video_url.trim()) && (
                     <a
-                      href={lecture.video_url}
+                      href={lecture.video_url.trim()}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       <span>Watch Externally</span>

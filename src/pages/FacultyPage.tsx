@@ -1,17 +1,25 @@
+import { Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { SafeImage } from '../components/SafeImage';
-import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
+import {
+  buildBreadcrumbSchema,
+  buildFounderPersonSchema,
+  buildOrganizationSchema,
+  usePageSeo,
+} from '../seo/seoUtils';
 
 export function FacultyPage() {
-  const { faculty } = useSite();
+  const { site, faculty } = useSite();
 
   usePageSeo({
     title: 'Faculty & KT Sir (Prof. Taterao Kendre) | Gyansai Maths IIT Center',
     description:
-      'Meet Prof. Taterao Kendre (KT Sir) and the Mathematics faculty at Gyansai Maths IIT Center, New Usmanpura, Chhatrapati Sambhajinagar mentoring IIT-JEE, MHT-CET & Board batches since 2009.',
+      'Meet Prof. Taterao Kendre (KT Sir) and the Maths faculty at Gyansai Maths IIT Center, New Usmanpura, mentoring JEE, MHT-CET & Board batches since 2009.',
     path: '/faculty',
     jsonLd: [
+      buildOrganizationSchema(site),
+      buildFounderPersonSchema(site),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Faculty', path: '/faculty' },
@@ -50,6 +58,38 @@ export function FacultyPage() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div className="surface mt-10 flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <h2 className="display-face text-lg font-bold text-[#1F386B]">
+              Learn directly with KT Sir &amp; our Mathematics faculty
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Explore active Class 11th &amp; 12th, IIT-JEE, MHT-CET, Foundation, and Engineering
+              Maths batches or read study guides by our mentors.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <Link
+              to="/courses"
+              className="rounded-lg border border-[#1F386B]/25 px-4 py-2 text-[#1F386B] hover:bg-[#F5F7FB]"
+            >
+              View Programmes
+            </Link>
+            <Link
+              to="/results"
+              className="rounded-lg border border-[#1F386B]/25 px-4 py-2 text-[#1F386B] hover:bg-[#F5F7FB]"
+            >
+              View Results
+            </Link>
+            <Link
+              to="/admission"
+              className="rounded-lg bg-[#AA2451] px-4 py-2 text-white hover:bg-[#8E1C42]"
+            >
+              Apply for Admission
+            </Link>
+          </div>
         </div>
       </section>
     </>

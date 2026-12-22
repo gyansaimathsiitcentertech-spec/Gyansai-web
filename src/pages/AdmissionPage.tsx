@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, CheckCircle2, Loader2, Phone } from 'lucide-react';
 import { BATCH_PREFERENCES, CLASS_LEVELS } from '../data/gyansaiData';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { buildBreadcrumbSchema, usePageSeo } from '../seo/seoUtils';
+import { normalizeIndianMobile, trackEvent } from '../utils/analytics';
 
 const inputCls =
   'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#1F386B] focus:ring-2 focus:ring-[#1F386B]/15';
@@ -13,10 +14,12 @@ export function AdmissionPage() {
   const { site, courses, submitAdmission } = useSite();
   const [searchParams] = useSearchParams();
 
+  const submittingRef = useRef(false);
+
   usePageSeo({
-    title: 'Admissions 2026–27: Apply Online | Gyansai Maths IIT Center',
+    title: 'Admissions 2027–28: Apply Online | Gyansai Maths IIT Center',
     description:
-      'Apply online for Class 11 & 12 Mathematics, IIT-JEE (Main & Advanced), MHT-CET, Dropper, Foundation & Engineering Maths batches at Gyansai Maths IIT Center, New Usmanpura.',
+      'Apply online for 2027–28 Class 11th & 12th Maths, IIT-JEE, MHT-CET, Dropper, Foundation & Engineering Maths batches at Gyansai, New Usmanpura.',
     path: '/admission',
     jsonLd: [
       buildBreadcrumbSchema([
@@ -52,6 +55,8 @@ export function AdmissionPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     const nextErrors: Record<string, string> = {};
     if (form.student_name.trim().length < 2) {
       nextErrors.student_name = 'Please enter the student’s full name.';
@@ -59,9 +64,9 @@ export function AdmissionPage() {
     if (form.parent_name.trim().length < 2) {
       nextErrors.parent_name = 'Please enter the parent or guardian’s name.';
     }
-    const digits = form.phone.replace(/\D/g, '');
-    if (digits.length < 10 || digits.length > 13) {
-      nextErrors.phone = 'Enter a valid mobile number (10–13 digits).';
+    const normalizedPhone = normalizeIndianMobile(form.phone);
+    if (!normalizedPhone) {
+      nextErrors.phone = 'Enter a valid 10-digit Indian mobile number.';
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = 'Enter a valid email address.';
@@ -73,27 +78,66 @@ export function AdmissionPage() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    const sig = `${normalizedPhone}|${form.class_level}|${form.course_name}`;
+    try {
+      const prevRaw = window.sessionStorage.getItem('gyansai_recent_adm_v1');
+      if (prevRaw) {
+        const prev = JSON.parse(prevRaw) as { sig: string; ts: number };
+        if (prev.sig === sig && Date.now() - prev.ts < 60_000) {
+          setStatus('error');
+          setServerError(
+            'This application was just submitted. Please wait a minute before resubmitting or call +91 9970603939.'
+          );
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    submittingRef.current = true;
     setStatus('saving');
     setServerError('');
-    const res = await submitAdmission(form);
-    if (res.ok) {
-      setRefCode(res.referenceCode || 'GSM-NEW');
-      setStatus('done');
-    } else {
-      setStatus('error');
-      setServerError(res.error || 'Could not save your application right now.');
+    try {
+      const res = await submitAdmission({
+        ...form,
+        phone: `+91 ${normalizedPhone}`,
+      });
+      if (res.ok) {
+        try {
+          window.sessionStorage.setItem(
+            'gyansai_recent_adm_v1',
+            JSON.stringify({ sig, ts: Date.now() })
+          );
+        } catch {
+          // Ignore storage access errors
+        }
+        setRefCode(res.referenceCode || '');
+        setStatus('done');
+        trackEvent('admission_form_submit', {
+          form_source: 'admission-page',
+          class_level: form.class_level,
+          course_name: form.course_name || 'general',
+          lead_type: 'admission_application',
+        });
+      } else {
+        setStatus('error');
+        setServerError(res.error || 'Could not save your application right now.');
+      }
+    } finally {
+      submittingRef.current = false;
     }
   };
 
   return (
     <>
       <PageHero
-        kicker="Admissions · 2026–27 Session"
+        kicker="Admissions · 2027–28 Session"
         title="Apply for admission at Gyansai Maths IIT Center"
-        description="Submit your student profile below to receive an instant application reference number, batch schedule, and counselling appointment with Prof. Taterao Kendre (KT Sir)."
+        description="Submit your student profile below to receive an application reference number, batch schedule, and counselling appointment with Prof. Taterao Kendre (KT Sir)."
       >
         <a
-          href={`tel:${site.phone}`}
+          href={`tel:${site.phone.replace(/\s+/g, '')}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#FF9EC0] hover:underline"
         >
           <Phone className="h-4 w-4" aria-hidden="true" />

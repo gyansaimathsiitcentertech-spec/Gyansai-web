@@ -1,19 +1,34 @@
-import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, MessageCircle, Phone, Star } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { PageHero } from '../components/SectionHeading';
 import { EnquiryForm } from '../components/EnquiryForm';
-import { buildBreadcrumbSchema, buildOrganizationSchema, usePageSeo } from '../seo/seoUtils';
+import {
+  buildBreadcrumbSchema,
+  buildLocalBusinessSchema,
+  buildOrganizationSchema,
+  getConfiguredPostalCode,
+  getFormattedAddress,
+  getGoogleMapsDirectionsUrl,
+  getGoogleMapsSearchUrl,
+  usePageSeo,
+} from '../seo/seoUtils';
+import { trackEvent } from '../utils/analytics';
 
 export function ContactPage() {
   const { site } = useSite();
 
+  const postalCode = getConfiguredPostalCode(site);
+  const formattedAddress = getFormattedAddress(site);
+  const hasReviewUrl =
+    Boolean(site.google_review_url) && /^https:\/\//i.test((site.google_review_url || '').trim());
+
   usePageSeo({
     title: 'Contact Gyansai Maths IIT Center | New Usmanpura, Chhatrapati Sambhajinagar',
-    description:
-      'Visit Gyansai Maths IIT Center opposite Sant Eknath Rang Mandir Road, Below Laptop Bazar, New Usmanpura, Chhatrapati Sambhajinagar – 431001. Call +91 9970603939 or send an enquiry.',
+    description: `Visit Gyansai Maths IIT Center, Opp. Sant Eknath Rang Mandir, New Usmanpura, Chhatrapati Sambhajinagar – ${postalCode}. Call +91 9970603939.`,
     path: '/contact',
     jsonLd: [
       buildOrganizationSchema(site),
+      buildLocalBusinessSchema(site),
       buildBreadcrumbSchema([
         { name: 'Home', path: '/' },
         { name: 'Contact', path: '/contact' },
@@ -21,7 +36,7 @@ export function ContactPage() {
     ],
   });
   const waDigits = (site.whatsapp || site.phone || '').replace(/\D/g, '');
-  const mapQuery = encodeURIComponent(site.map_query || site.address);
+  const mapQuery = encodeURIComponent(site.map_query || formattedAddress);
 
   return (
     <>
@@ -48,15 +63,36 @@ export function ContactPage() {
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#AA2451]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1F386B]">Campus Address</p>
-                  <p className="mt-0.5 text-slate-600">{site.address}</p>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1.5 inline-block text-xs font-semibold text-[#AA2451] hover:underline"
-                  >
-                    Open in Google Maps
-                  </a>
+                  <p className="mt-0.5 text-slate-600">{formattedAddress}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <a
+                      href={getGoogleMapsSearchUrl(site.map_query, site.google_maps_url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-xs font-semibold text-[#AA2451] hover:underline"
+                    >
+                      Open in Google Maps
+                    </a>
+                    <a
+                      href={getGoogleMapsDirectionsUrl(site.map_query)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center rounded-md bg-[#1F386B] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#13254B]"
+                    >
+                      Get Directions
+                    </a>
+                    {hasReviewUrl && (
+                      <a
+                        href={site.google_review_url!.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#FFBE1B] bg-[#FFBE1B]/15 px-3 py-1 text-xs font-semibold text-[#1F386B] transition hover:bg-[#FFBE1B]/30"
+                      >
+                        <Star className="h-3.5 w-3.5 text-[#b58100]" aria-hidden="true" />
+                        <span>Write a Google Review</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
               </li>
 
@@ -66,14 +102,18 @@ export function ContactPage() {
                   <p className="font-semibold text-[#1F386B]">Phone Numbers</p>
                   <div className="mt-0.5 space-y-0.5 font-mono-num">
                     <a
-                      href={`tel:${site.phone}`}
+                      href={`tel:${site.phone.replace(/\s+/g, '')}`}
+                      onClick={() => trackEvent('phone_click', { cta_location: 'contact_page' })}
                       className="block text-slate-700 hover:text-[#AA2451]"
                     >
                       {site.phone}
                     </a>
                     {site.secondary_phone && (
                       <a
-                        href={`tel:${site.secondary_phone}`}
+                        href={`tel:${site.secondary_phone.replace(/\s+/g, '')}`}
+                        onClick={() =>
+                          trackEvent('phone_click', { cta_location: 'contact_page_secondary' })
+                        }
                         className="block text-slate-700 hover:text-[#AA2451]"
                       >
                         {site.secondary_phone}
@@ -109,10 +149,11 @@ export function ContactPage() {
               <div className="mt-6 border-t border-slate-100 pt-5">
                 <a
                   href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                    `Hello ${site.institute_name}, I would like to enquire about admissions.`
+                    `Hello ${site.institute_name}, I would like to enquire about 2027–28 admissions.`
                   )}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent('whatsapp_click', { cta_location: 'contact_page' })}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1ebe5b]"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />

@@ -9,7 +9,7 @@ export function TestimonialsPage() {
   usePageSeo({
     title: 'Student & Parent Testimonials | Gyansai Maths IIT Center',
     description:
-      'Read reflections from students and parents at Gyansai Maths IIT Center, Chhatrapati Sambhajinagar on teaching clarity, daily practice discipline & board/entrance outcomes.',
+      'Read verified reflections from students and parents at Gyansai Maths IIT Center, Chhatrapati Sambhajinagar on teaching clarity and exam outcomes.',
     path: '/testimonials',
     jsonLd: [
       buildBreadcrumbSchema([

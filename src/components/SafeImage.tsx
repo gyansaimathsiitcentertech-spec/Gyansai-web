@@ -6,9 +6,18 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   eager?: boolean;
+  width?: number;
+  height?: number;
 }
 
-export function SafeImage({ src, alt, className = '', eager = false }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  eager = false,
+  width,
+  height,
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -28,7 +37,11 @@ export function SafeImage({ src, alt, className = '', eager = false }: SafeImage
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+      fetchPriority={eager ? 'high' : 'auto'}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}
