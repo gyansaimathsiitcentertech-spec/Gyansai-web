@@ -129,7 +129,11 @@ export function initAnalytics(): void {
   const ga4Id = (import.meta.env.VITE_GA4_MEASUREMENT_ID || '').trim();
   const adsId = (import.meta.env.VITE_GOOGLE_ADS_ID || '').trim();
 
-  if (gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId)) {
+  if (
+    gtmId &&
+    /^GTM-[A-Z0-9]+$/.test(gtmId) &&
+    !document.querySelector('script[src*="googletagmanager.com/gtm.js"]')
+  ) {
     window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     injectScript('gyansai-gtm', `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`);
   }
